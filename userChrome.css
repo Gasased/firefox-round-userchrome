@@ -612,20 +612,143 @@ toolbaritem:last-of-type {
     mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%20width=%2216%22%20height=%2216%22%3E%3Cg%20stroke=%22black%22%20stroke-width=%221.5%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20fill=%22none%22%3E%3Crect%20x=%221%22%20y=%223%22%20width=%2214%22%20height=%2210%22%20rx=%221.8%22%20stroke-dasharray=%222.7%202.1%22/%3E%3C/g%3E%3Crect%20x=%223.1%22%20y=%225.6%22%20width=%222.9%22%20height=%224.8%22%20rx=%220.9%22%20fill=%22black%22%20stroke=%22none%22/%3E%3Crect%20x=%226.55%22%20y=%225.6%22%20width=%222.9%22%20height=%224.8%22%20rx=%220.9%22%20fill=%22black%22%20stroke=%22none%22/%3E%3Crect%20x=%2210.0%22%20y=%225.6%22%20width=%222.9%22%20height=%224.8%22%20rx=%220.9%22%20fill=%22black%22%20stroke=%22none%22/%3E%3C/svg%3E");
 }
 
-/***** NOTIFICATION BARS vs FLOATING BARS *****/
+/***** NOTIFICATION TOASTS *****/
 /* Popup-blocked, "page is slowing down Firefox", captive portal etc. live in
-   #notifications-toolbar inside the toolbox, under where the floating nav/
-   bookmarks bars drop down. Hovering a bar must not drop them over its buttons
-   (the :not(:has(...)) on the hover rules above), and if the address bar is
-   already open (focused), the hovered notification paints above it. */
+   #notifications-toolbar inside the toolbox. Instead of a full-width strip they
+   float as centered cards just under the tab row, over the page. Several stack
+   like a deck (newest in front, the rest peeking out below); hovering fans
+   them out so every card's buttons can be clicked.
+   Hovering a card doesn't drop the nav/bookmarks bars over it (the
+   :not(:has(...)) on the hover rules above), and a hovered card paints above
+   an already-open address bar.
+   ponytail: the fan-out handles 4 cards per stack; a 5th stays hidden. */
+:root {
+    --uc-toast-gap: 6px;  /* space between fanned-out cards */
+    --uc-toast-peek: 7px; /* how far each card behind peeks out */
+    --uc-toast-anim: 200ms;
+}
+#notifications-toolbar {
+    position: absolute !important;
+    position-anchor: --uc-tabs;
+    top: calc(anchor(bottom, 32px) + 8px) !important;
+    left: 50% !important;
+    translate: -50% 0;
+    width: min(720px, calc(100% - 16px)) !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    z-index: 1001 !important;
+    /* the per-tab stack and the global stack share one spot */
+    display: grid !important;
+}
 #notifications-toolbar:hover {
-    position: relative !important;
     z-index: 1030 !important;
 }
-/* Firefox draws a 1px separator on top of every bar; the top one sits right
-   under the tab row and shows as a stray line. Keep it between stacked bars. */
-#notifications-toolbar notification-message:not(notification-message + notification-message) {
-    border-top: none !important;
+#notifications-toolbar > * {
+    grid-area: 1 / 1;
+}
+/* the cards behind / fanned out sit outside the front card's box */
+#notifications-toolbar,
+#notifications-toolbar > *,
+#notifications-toolbar .notificationbox-stack {
+    overflow: visible !important;
+    contain: none !important;
+}
+#notifications-toolbar .notificationbox-stack {
+    display: grid !important;
+    justify-items: center;
+}
+#notifications-toolbar notification-message {
+    grid-area: 1 / 1;
+    align-self: start;
+    width: 100%;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background-color: var(--uc-bar-bg) !important;
+    box-shadow:
+        0 10px 20px rgba(0, 0, 0, 0.16),
+        0 3px 6px rgba(0, 0, 0, 0.23) !important;
+    transform-origin: top center;
+    transition:
+        translate var(--uc-toast-anim) ease,
+        scale var(--uc-toast-anim) ease,
+        opacity var(--uc-toast-anim) ease !important;
+    z-index: 4;
+}
+
+/* Collapsed deck */
+#notifications-toolbar notification-message:nth-child(2) {
+    translate: 0 var(--uc-toast-peek);
+    scale: 0.95;
+    z-index: 3;
+}
+#notifications-toolbar notification-message:nth-child(3) {
+    translate: 0 calc(var(--uc-toast-peek) * 2);
+    scale: 0.9;
+    z-index: 2;
+}
+#notifications-toolbar notification-message:nth-child(n + 4) {
+    translate: 0 calc(var(--uc-toast-peek) * 2);
+    scale: 0.9;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+/* A global card (e.g. "page is slowing down") sits behind a tab card. */
+#notifications-toolbar:has(#tab-notification-deck notification-message) > .global-notificationbox {
+    translate: 0 var(--uc-toast-peek);
+    scale: 0.95;
+    transform-origin: top center;
+    transition:
+        translate var(--uc-toast-anim) ease,
+        scale var(--uc-toast-anim) ease !important;
+}
+#notifications-toolbar > #tab-notification-deck {
+    z-index: 1;
+}
+
+/* Fanned out on hover */
+#notifications-toolbar:hover notification-message:nth-child(n) {
+    scale: 1;
+    opacity: 1;
+    pointer-events: auto;
+}
+/* While fanned out, the (invisible) stack box grows to cover every card and
+   the gaps between them, so moving the mouse between cards doesn't end the
+   hover and collapse the deck.
+   ponytail: assumes ~40px cards; a 2-line card just gets a shorter bridge. */
+#notifications-toolbar .notificationbox-stack {
+    --uc-toast-slot: calc(40px + var(--uc-toast-gap));
+}
+#notifications-toolbar:hover .notificationbox-stack:has(> notification-message:nth-child(2)) {
+    min-height: calc(var(--uc-toast-slot) * 2);
+}
+#notifications-toolbar:hover .notificationbox-stack:has(> notification-message:nth-child(3)) {
+    min-height: calc(var(--uc-toast-slot) * 3);
+}
+#notifications-toolbar:hover .notificationbox-stack:has(> notification-message:nth-child(4)) {
+    min-height: calc(var(--uc-toast-slot) * 4);
+}
+#notifications-toolbar:hover notification-message:nth-child(2) {
+    translate: 0 calc(100% + var(--uc-toast-gap));
+}
+#notifications-toolbar:hover notification-message:nth-child(3) {
+    translate: 0 calc(200% + var(--uc-toast-gap) * 2);
+}
+#notifications-toolbar:hover notification-message:nth-child(4) {
+    translate: 0 calc(300% + var(--uc-toast-gap) * 3);
+}
+#notifications-toolbar:hover:has(#tab-notification-deck notification-message) > .global-notificationbox {
+    translate: 0 calc(100% + var(--uc-toast-gap));
+    scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --uc-toast-anim: 0ms;
+    }
 }
 
 /***** REDUCED MOTION *****/

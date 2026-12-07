@@ -43,6 +43,8 @@ Everything below is a CSS variable in `userChrome.css`.
 | `--uc-glass-noise` | `0.1` | Grain on the bars. 0 turns it off. |
 | `--uc-active-bg` | bar color + 35% black | Color of the focused address bar and its dropdown |
 | `--uc-dropdown-padding` | `8px` | Space around the dropdown results |
+| `--uc-toast-peek` | `7px` | How far each stacked warning card peeks out below the one in front |
+| `--uc-toast-gap` | `6px` | Space between warning cards when you hover and they fan out |
 | `--uc-bar-anim` | `500ms` | How long the bars take to slide and fade. It drops to 0 when Windows animations are off. |
 | `--uc-container-bleed` | `70%` | How far down a container tab's color reaches |
 | `--tab-min-height` | `24px` | Tab height. The bar is this plus 8px. |
