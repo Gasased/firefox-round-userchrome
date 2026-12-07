@@ -633,7 +633,8 @@ toolbaritem:last-of-type {
     top: calc(anchor(bottom, 32px) + 8px) !important;
     left: 50% !important;
     translate: -50% 0;
-    width: min(720px, calc(100% - 16px)) !important;
+    width: fit-content !important;
+    max-width: min(720px, calc(100% - 16px)) !important;
     min-height: 0 !important;
     padding: 0 !important;
     background: none !important;
@@ -656,6 +657,8 @@ toolbaritem:last-of-type {
     overflow: visible !important;
     contain: none !important;
 }
+/* The toolbar shrinks to the widest card (max 720px), so cards hug their
+   text instead of spanning 720px. */
 #notifications-toolbar .notificationbox-stack {
     display: grid !important;
     justify-items: center;
@@ -663,7 +666,8 @@ toolbaritem:last-of-type {
 #notifications-toolbar notification-message {
     grid-area: 1 / 1;
     align-self: start;
-    width: 100%;
+    /* collapsed: every card as wide as the widest, so the deck lines up */
+    width: 100% !important;
     margin: 0 !important;
     border: none !important;
     border-radius: 8px !important;
@@ -712,6 +716,7 @@ toolbaritem:last-of-type {
 
 /* Fanned out on hover */
 #notifications-toolbar:hover notification-message:nth-child(n) {
+    width: fit-content !important; /* fanned out: each card hugs its text */
     scale: 1;
     opacity: 1;
     pointer-events: auto;
