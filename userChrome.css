@@ -373,17 +373,6 @@ toolbaritem:last-of-type {
         var(--lwt-background-alignment) !important;
 }
 
-/***** NOTIFICATION STACK *****/
-.notificationbox-stack {
-    z-index: 1010 !important;
-    width: 50% !important;
-    border-radius: 8px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    left: 0 !important;
-    right: 0 !important;
-}
-
 #nav-bar:hover,
 #nav-bar:focus-within {
     z-index: 1020 !important;
