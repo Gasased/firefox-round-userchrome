@@ -43,16 +43,13 @@ Everything below is a CSS variable in `userChrome.css`.
 | `--uc-glass-noise` | `0.1` | Grain on the bars. 0 turns it off. |
 | `--uc-active-bg` | bar color + 35% black | Color of the focused address bar and its dropdown |
 | `--uc-dropdown-padding` | `8px` | Space around the dropdown results |
-| `--uc-ripple-x` | `22%` | Where the focus ripple starts in the field |
-| `--uc-ripple-color` | dark, 30% | How dark the ripple gets |
+| `--uc-bar-anim` | `500ms` | How long the bars take to slide and fade. It drops to 0 when Windows animations are off. |
 | `--uc-container-bleed` | `70%` | How far down a container tab's color reaches |
 | `--tab-min-height` | `24px` | Tab height. The bar is this plus 8px. |
 
 ## Known limits
 
 The bars can't blur the page behind them. I tested it on Firefox 160, and `backdrop-filter` in the browser UI never sees web content, because pages render in a separate process. The frosted look comes from tint and grain. The blur rule is still in the file in case a later Firefox allows it.
-
-The focus ripple always starts at `--uc-ripple-x`. CSS has no access to where you clicked.
 
 ## What Firefox 160 broke
 
