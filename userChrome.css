@@ -633,6 +633,11 @@ toolbaritem:last-of-type {
     position: relative !important;
     z-index: 1030 !important;
 }
+/* Firefox draws a 1px separator on top of every bar; the top one sits right
+   under the tab row and shows as a stray line. Keep it between stacked bars. */
+#notifications-toolbar notification-message:not(notification-message + notification-message) {
+    border-top: none !important;
+}
 
 /***** REDUCED MOTION *****/
 /* Slide/fade length of the floating bars. Windows "Animation effects" off ->
